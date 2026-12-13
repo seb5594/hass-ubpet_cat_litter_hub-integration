@@ -572,6 +572,7 @@ async def test_every_platform_can_create_entities_from_null_tolerant_payload(coo
     strings = json.loads((COMPONENT / "strings.json").read_text(encoding="utf-8"))["entity"]
     for entity in added:
         info = entity.device_info
+        # Current Core exposes DeviceInfo as a dataclass; older releases expose a mapping.
         identifiers = getattr(info, "identifiers", None)
         if identifiers is None:
             identifiers = info["identifiers"]
