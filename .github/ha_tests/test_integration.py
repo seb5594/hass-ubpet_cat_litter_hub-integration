@@ -571,7 +571,11 @@ async def test_every_platform_can_create_entities_from_null_tolerant_payload(coo
     assert "account1_SN_reset_deodorant" in keys
     strings = json.loads((COMPONENT / "strings.json").read_text(encoding="utf-8"))["entity"]
     for entity in added:
-        assert entity.device_info["identifiers"]
+        info = entity.device_info
+        identifiers = getattr(info, "identifiers", None)
+        if identifiers is None:
+            identifiers = info["identifiers"]
+        assert identifiers
         platform = type(entity).__module__.rsplit(".", 1)[-1]
         # Every entity name must be translatable, otherwise it stays English in all languages.
         assert entity.entity_description.translation_key in strings[platform], (platform, entity.unique_id)

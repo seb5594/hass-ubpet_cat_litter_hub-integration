@@ -28,6 +28,14 @@ def serial_info(serial):
     return {"serial_number": serial} if _SUPPORTS_SERIAL else {}
 
 
+def make_device_info(**values):
+    """Construct DeviceInfo across mapping and dataclass Home Assistant releases."""
+    try:
+        return DeviceInfo(**values)
+    except TypeError:
+        return DeviceInfo(values)
+
+
 def start_reauth(hass, entry):
     if method := getattr(entry, "async_start_reauth", None):
         method(hass)

@@ -11,7 +11,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .compat import DeviceInfo, serial_info, translated_error
+from .compat import make_device_info, serial_info, translated_error
 from .const import DOMAIN, MODEL_BOX, MODEL_CAT, entry_namespace
 from .settings import SETTINGS, plan_setting
 from .writes import async_write
@@ -53,13 +53,13 @@ class HubEntity(CoordinatorEntity):
         pet = self.subject == "cat"
         identity = self.coordinator.cat_identifier(self.target_id) if pet else self.target_id
         name = values.get("nickname") if pet else values.get("device", {}).get("deviceName")
-        info = DeviceInfo(
+        values = dict(
             name=name or self.target_id, model=MODEL_CAT if pet else MODEL_BOX,
             manufacturer=self.coordinator.provider_label, identifiers={(DOMAIN, identity)},
         )
         if not pet:
-            info.update(serial_info(self.target_id))
-        return info
+            values.update(serial_info(self.target_id))
+        return make_device_info(**values)
 
 
 class HubSettingEntity(HubEntity):
