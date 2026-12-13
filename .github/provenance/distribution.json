@@ -57,7 +57,7 @@
       "category": "project-source"
     },
     "compat.py": {
-      "sha256": "edc59176039501aa65d833b0a7f6d66091ec4c37c4139f1edbe90fa52a88be09",
+      "sha256": "7ee9fe12122865c8d87511d937b4a40bca87f80bdf84a6c8082d1858550982ca",
       "category": "project-source"
     },
     "config_flow.py": {
@@ -77,7 +77,7 @@
       "category": "project-source"
     },
     "entities.py": {
-      "sha256": "cb5f62ad34451f79655d96927e6f9e448bf79d314c968e408eb3832bb60fdca4",
+      "sha256": "e471c696c2cb37c3d9d867d37d854712f8310e549b31ff00bbe7801054560ed9",
       "category": "project-source"
     },
     "frontend/ubpet-cards.js": {
