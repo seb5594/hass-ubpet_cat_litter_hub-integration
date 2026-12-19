@@ -8,12 +8,32 @@ no extra failed password attempts are produced. Other servers are never tried au
 
 from __future__ import annotations
 
+import logging
+
 from .api import UbpetClient
-from .cloud_http import UbpetAccountNotFoundError, UbpetAppRejectedError
+from .cloud_http import UbpetAccountNotFoundError, UbpetApiError, UbpetAppRejectedError
+
+_LOGGER = logging.getLogger(__name__)
+# Only codes already recognized by the account API may be copied from a response.
+_SETUP_VENDOR_CODES = frozenset({1009, 2002, 2004, 2006, 2010, 2011, 2013, 2014, 2019, 2042, 2342})
 
 # Entry fields handed to the REST client; mirrors const.CLIENT_KEYS plus the area code.
 _CLIENT_FIELDS = ("account", "password", "app_key", "device_id", "base_url", "app_id", "product", "area_code")
 _UNKNOWN_TO_THIS_APP = (UbpetAccountNotFoundError, UbpetAppRejectedError)
+
+
+def _log_setup_failure(stage: str, failure: UbpetApiError | OSError) -> None:
+    if not _LOGGER.isEnabledFor(logging.DEBUG):
+        return
+    status, code = "unavailable", "unavailable"
+    if isinstance(failure, UbpetApiError):
+        if type(failure.status) is int and 100 <= failure.status <= 599:
+            status = failure.status
+        if isinstance(failure.payload, dict) and "code" in failure.payload:
+            raw_code = failure.payload["code"]
+            code = raw_code if type(raw_code) is int and raw_code in _SETUP_VENDOR_CODES else "unrecognized"
+    # Never interpolate the exception: it may contain response values or connection details.
+    _LOGGER.debug("Account setup failed: stage=%s http_status=%s vendor_code=%s", stage, status, code)
 
 
 def connect(data: dict, alternative_apps: list[dict] | tuple = ()) -> tuple[dict, list]:
@@ -27,9 +47,16 @@ def connect(data: dict, alternative_apps: list[dict] | tuple = ()) -> tuple[dict
         client = UbpetClient(**{key: candidate[key] for key in _CLIENT_FIELDS})
         try:
             client.login()
-        except _UNKNOWN_TO_THIS_APP as failure:
-            first_failure = first_failure or failure
-            continue
+        except (UbpetApiError, OSError) as failure:
+            _log_setup_failure("login", failure)
+            if isinstance(failure, _UNKNOWN_TO_THIS_APP):
+                first_failure = first_failure or failure
+                continue
+            raise
         accepted = {**candidate, "account": client.account, "area_code": client.area_code}
-        return accepted, client.get_devices()
+        try:
+            return accepted, client.get_devices()
+        except (UbpetApiError, OSError) as failure:
+            _log_setup_failure("device_list", failure)
+            raise
     raise first_failure
