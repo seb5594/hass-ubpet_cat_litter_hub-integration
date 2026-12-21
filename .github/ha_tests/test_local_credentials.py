@@ -92,7 +92,7 @@ async def test_every_published_provider_profile_supports_fresh_setup(provider, r
     known_key = predefined_app_key(provider, region)
 
     if known_key:
-        assert "app_key" not in field_names
+        assert "app_key" in field_names
         input_data = {"region": region, "country": "DE", CONF_USERNAME: "new@example.test",
                       CONF_PASSWORD: "new-password"}
     else:
