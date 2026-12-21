@@ -161,7 +161,6 @@ class UbpetConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             display_region = region
         app, same_app = self._app_profile(old, display_region)
         has_key = bool(same_app and old.get("app_key")) or bool(self._automatic_app_key(display_region, app))
-        key_field = vol.Optional if has_key else vol.Required
         if not has_key:
             fields[vol.Required("app_key")] = selector.TextSelector(
                 selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)

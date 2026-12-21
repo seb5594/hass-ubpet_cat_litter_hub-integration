@@ -5,11 +5,11 @@ Current habluetooth releases removed that symbol, so provide a no-op seam
 before the contract tests import their patch targets.
 """
 
-from importlib import import_module
+import importlib
 
 
 try:
-    _habluetooth_util = import_module("habluetooth.util")
+    _habluetooth_util = importlib.import_module("habluetooth.util")
 except ImportError:
     _habluetooth_util = None
 
