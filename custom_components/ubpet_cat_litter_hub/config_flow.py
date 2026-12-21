@@ -160,7 +160,8 @@ class UbpetConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if display_region not in profile.regions:
             display_region = region
         app, same_app = self._app_profile(old, display_region)
-        has_saved_key = bool(same_app and old.get("app_key"))
+        saved_key = self._saved_app_key(endpoint(self._provider, display_region), app)
+        has_saved_key = bool(same_app and old.get("app_key")) or saved_key is not None
         has_key = has_saved_key or bool(self._automatic_app_key(display_region, app))
         show_advanced_options = bool(self.context.get("show_advanced_options"))
         if show_advanced_options or not has_saved_key:
