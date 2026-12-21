@@ -80,7 +80,7 @@ async def test_conflicting_local_keys_fall_back_to_the_predefined_profile():
 
 
 @pytest.mark.parametrize(("provider", "region"), [(name, region) for name, p in PROVIDERS.items() for region in p.regions])
-async def test_every_published_provider_profile_supports_fresh_setup_without_a_key(provider, region):
+async def test_every_published_provider_profile_supports_fresh_setup(provider, region):
     import hashlib
 
     flow = configured_flow()
@@ -88,13 +88,27 @@ async def test_every_published_provider_profile_supports_fresh_setup_without_a_k
     flow.hass.config_entries.async_entries = lambda domain: []
     flow._async_current_entries.return_value = []
     form = await flow.async_step_account()
-    assert "app_key" not in {field.schema for field in form["data_schema"].schema}
-    result = await flow.async_step_account({"region": region, "country": "DE", CONF_USERNAME: "new@example.test",
-                                            CONF_PASSWORD: "new-password"})
+    field_names = {field.schema for field in form["data_schema"].schema}
+    known_key = predefined_app_key(provider, region)
+
+    if known_key:
+        assert "app_key" not in field_names
+        input_data = {"region": region, "country": "DE", CONF_USERNAME: "new@example.test",
+                      CONF_PASSWORD: "new-password"}
+    else:
+        assert "app_key" in field_names
+        input_data = {"region": region, "country": "DE", CONF_USERNAME: "new@example.test",
+                      CONF_PASSWORD: "new-password", "app_key": "user-supplied-key"}
+
+    result = await flow.async_step_account(input_data)
     assert result["type"] == "create_entry"
-    actual = hashlib.sha256(result["data"]["app_key"].encode()).hexdigest()
-    expected = hashlib.sha256(predefined_app_key(provider, region).encode()).hexdigest()
-    assert actual == expected
+
+    if known_key:
+        actual = hashlib.sha256(result["data"]["app_key"].encode()).hexdigest()
+        expected = hashlib.sha256(known_key.encode()).hexdigest()
+        assert actual == expected
+    else:
+        assert result["data"]["app_key"] == "user-supplied-key"
 
 
 async def test_advanced_override_is_empty_and_never_prefills_a_saved_key():
