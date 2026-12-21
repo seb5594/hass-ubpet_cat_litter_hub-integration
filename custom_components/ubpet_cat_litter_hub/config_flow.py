@@ -160,9 +160,14 @@ class UbpetConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if display_region not in profile.regions:
             display_region = region
         app, same_app = self._app_profile(old, display_region)
+        custom_app_id = str(values.get(CONF_APP_ID) or "").strip()
+        if custom_app_id:
+            app = {**app, CONF_APP_ID: custom_app_id}
         has_key = bool(same_app and old.get("app_key")) or bool(self._automatic_app_key(display_region, app))
-        if not has_key:
-            fields[vol.Required("app_key")] = selector.TextSelector(
+        show_advanced_options = bool(self.context.get("show_advanced_options"))
+        if show_advanced_options or not has_key:
+            key_field = vol.Optional if has_key else vol.Required
+            fields[key_field("app_key")] = selector.TextSelector(
                 selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
             )
         # Home Assistant removed the user-profile Advanced Mode gate in 2026.6.
