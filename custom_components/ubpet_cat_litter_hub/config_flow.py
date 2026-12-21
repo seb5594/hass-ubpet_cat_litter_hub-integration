@@ -162,9 +162,10 @@ class UbpetConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         app, same_app = self._app_profile(old, display_region)
         has_key = bool(same_app and old.get("app_key")) or bool(self._automatic_app_key(display_region, app))
         key_field = vol.Optional if has_key else vol.Required
-        fields[key_field("app_key")] = selector.TextSelector(
-            selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
-        )
+        if not has_key:
+            fields[vol.Required("app_key")] = selector.TextSelector(
+                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+            )
         # Home Assistant removed the user-profile Advanced Mode gate in 2026.6.
         # Keep custom app settings available directly in the account form.
         fields[vol.Optional(CONF_APP_ID, default=values.get(CONF_APP_ID, ""))] = str
