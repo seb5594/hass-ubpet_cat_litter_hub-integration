@@ -417,15 +417,67 @@ async def test_new_provider_account_uses_only_the_user_supplied_key(coordinator,
     flow._async_current_entries = MagicMock(return_value=[])
     flow.async_set_unique_id = AsyncMock()
     flow._abort_if_unique_id_configured = MagicMock()
-    flow.context = {**flow.context, "show_advanced_options": True}
     form = await flow.async_step_account()
-    assert "app_key" in {field.schema for field in form["data_schema"].schema}
+    shown = {field.schema for field in form["data_schema"].schema}
+    assert {"app_key", "app_id", "server_url", "area_code"} <= shown
     with patch("custom_components.ubpet_cat_litter_hub.config_flow.connect", side_effect=accept_login):
         result = await flow.async_step_account(
             {"country": "DE", "region": region, "username": "test@example.test", "password": "pw", "app_key": "own-key"}
         )
     assert result["type"] == "create_entry"
     assert result["data"]["app_key"] == "own-key"
+
+
+async def test_custom_app_settings_are_available_without_advanced_mode(coordinator):
+    flow = UbpetConfigFlow()
+    flow.hass = coordinator.hass
+    form = await flow.async_step_account()
+    shown = {field.schema for field in form["data_schema"].schema}
+    assert {"app_key", "app_id", "server_url", "area_code"} <= shown
+
+
+async def test_custom_app_profile_omits_area_code(coordinator):
+    flow = UbpetConfigFlow()
+    flow.hass = coordinator.hass
+    flow._provider = "airpet"
+    flow._async_current_entries = MagicMock(return_value=[])
+    flow.async_set_unique_id = AsyncMock()
+    flow._abort_if_unique_id_configured = MagicMock()
+    fields = {
+        "country": "US",
+        "region": "na",
+        "username": "test@example.test",
+        "password": "pw",
+        "app_id": "custom-furrytail",
+        "server_url": "https://apis.airrobo-home.com",
+        "app_key": "test-key",
+    }
+    with patch("custom_components.ubpet_cat_litter_hub.config_flow.connect", side_effect=accept_login):
+        result, errors = await flow._async_submit(fields, {})
+    assert errors == {}
+    assert result["type"] == "create_entry"
+    assert result["data"]["area_code"] == ""
+
+    flow.async_set_unique_id = AsyncMock()
+    flow._abort_if_unique_id_configured = MagicMock()
+    with patch("custom_components.ubpet_cat_litter_hub.config_flow.connect", side_effect=accept_login):
+        result, errors = await flow._async_submit({**fields, "area_code": "US"}, {})
+    assert errors == {}
+    assert result["data"]["area_code"] == "US"
+
+
+async def test_bundled_app_profile_keeps_country_area_code(coordinator):
+    flow = UbpetConfigFlow()
+    flow.hass = coordinator.hass
+    flow._provider = "airpet"
+    flow._async_current_entries = MagicMock(return_value=[])
+    flow.async_set_unique_id = AsyncMock()
+    flow._abort_if_unique_id_configured = MagicMock()
+    fields = {"country": "US", "region": "na", "username": "test@example.test", "password": "pw"}
+    with patch("custom_components.ubpet_cat_litter_hub.config_flow.connect", side_effect=accept_login):
+        result, errors = await flow._async_submit(fields, {})
+    assert errors == {}
+    assert result["data"]["area_code"] == "US"
 
 
 async def test_reconfiguration_keeps_saved_key_only_for_the_existing_app_region(coordinator):

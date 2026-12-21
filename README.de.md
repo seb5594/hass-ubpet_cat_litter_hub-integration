@@ -28,7 +28,7 @@ Eine Home-Assistant-Integration für smarte Katzenklos, die dieselbe Cloud-API n
 
 ## Installation
 
-Die bekannten App-Schlüssel sind vordefiniert und werden passend zu Anbieter und Region automatisch ausgewählt. Für die Einrichtung reichen die Kontodaten. Bestehende Einträge behalten ihre gespeicherten Werte; eine Überschreibung ist in den erweiterten Optionen möglich. [App-Daten und Lizenzumfang](docs/APP_SCHLUESSEL.md).
+Die bekannten App-Schlüssel sind vordefiniert und werden passend zu Anbieter und Region automatisch ausgewählt. Für die Einrichtung reichen die Kontodaten. Bestehende Einträge behalten ihre gespeicherten Werte; der App-Signaturschlüssel lässt sich direkt im Kontoformular überschreiben. [App-Daten und Lizenzumfang](docs/APP_SCHLUESSEL.md).
 
 Home Assistant Core **ab 2023.6.0**, siehe [hacs.json](hacs.json). Den Stand der tatsächlich geprüften Versionen beschreibt [TESTEN.md](docs/TESTEN.md).
 
@@ -65,7 +65,7 @@ Die Integration probiert Zugangsdaten **nicht automatisch an verschiedenen Serve
 
 Auf dem **gewählten Server** probiert die erste Anmeldung die anderen bekannten App-Profile durch, aber nur solange der Server „Konto existiert nicht“ oder „App nicht zugelassen“ antwortet. Regionale App-Varianten führen ihre Konten unter eigener App-ID; jede Passwortablehnung beendet die Suche sofort. Konten mit **Telefonnummer** werden zusätzlich mit internationaler Vorwahl (`86` statt `CN`) und der Nummer ohne eingetipptes `+86` versucht, so wie es die App für Festlandchina macht.
 
-**Regionale App-Varianten ohne mitgeliefertes Profil** (z. B. UPET-NA, UPET-ASIA oder AIR宠物) lassen sich von Hand eintragen: Im Home-Assistant-Benutzerprofil den *Erweiterten Modus* aktivieren, dann zeigt das Kontoformular **App-ID**, **Server-URL** und **App-Signaturschlüssel**. Eine bekannte App-ID behält ihren vordefinierten Schlüssel; für einen anderen Server reicht dann die URL. Die Fehlermeldung unterscheidet unbekanntes Konto, abgelehntes App-Profil und abgelehntes Passwort.
+**Regionale App-Varianten ohne mitgeliefertes Profil** (z. B. UPET-NA, UPET-ASIA oder AIR宠物) lassen sich direkt im Kontoformular mit **App-ID**, **Server-URL** und **App-Signaturschlüssel** eintragen. Diese Felder sind direkt verfügbar; Home Assistant hat den Erweiterten Modus im Benutzerprofil mit Version 2026.6 entfernt. Das optionale Feld **Custom-App-Gebietscode** kann leer bleiben, wenn die App kein `areaCode` sendet; bei mitgelieferten Profilen wird weiterhin automatisch das ausgewählte Land verwendet. Eine bekannte App-ID behält ihren vordefinierten Schlüssel; für einen anderen Server reicht dann die URL. Die Fehlermeldung unterscheidet unbekanntes Konto, abgelehntes App-Profil und abgelehntes Passwort.
 
 Andere UBTECH-Produkte im selben Konto (z. B. ein Saugroboter) erkennt die Integration daran, dass der Katzenklo-Dienst sie ablehnt, und lässt sie weg. Sie stehen in der Diagnose unter `other_devices`. Verbindungs- oder Serverfehler blenden nie ein Katzenklo aus.
 

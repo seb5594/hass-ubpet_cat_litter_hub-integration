@@ -161,18 +161,17 @@ class UbpetConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             display_region = region
         app, same_app = self._app_profile(old, display_region)
         has_key = bool(same_app and old.get("app_key")) or bool(self._automatic_app_key(display_region, app))
-        advanced = self.context.get("show_advanced_options", False)
-        if not has_key or advanced:
-            key_field = vol.Optional if has_key else vol.Required
-            fields[key_field("app_key")] = selector.TextSelector(
-                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
-            )
-        if advanced:
-            # For app variants without a bundled profile; empty fields keep the provider defaults.
-            fields[vol.Optional(CONF_APP_ID)] = str
-            fields[vol.Optional(CONF_SERVER_URL)] = selector.TextSelector(
-                selector.TextSelectorConfig(type=selector.TextSelectorType.URL)
-            )
+        key_field = vol.Optional if has_key else vol.Required
+        fields[key_field("app_key")] = selector.TextSelector(
+            selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+        )
+        # Home Assistant removed the user-profile Advanced Mode gate in 2026.6.
+        # Keep custom app settings available directly in the account form.
+        fields[vol.Optional(CONF_APP_ID, default=values.get(CONF_APP_ID, ""))] = str
+        fields[
+            vol.Optional(CONF_SERVER_URL, default=values.get(CONF_SERVER_URL, ""))
+        ] = selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.URL))
+        fields[vol.Optional(CONF_AREA_CODE, default=values.get(CONF_AREA_CODE, ""))] = str
         return self.async_show_form(
             step_id="account",
             data_schema=vol.Schema(fields),
@@ -202,6 +201,7 @@ class UbpetConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return None, {CONF_SERVER_URL: "invalid_server_url"}
         if custom_app_id:
             app = {**app, "app_id": custom_app_id}
+        is_custom_app = app["app_id"] != credentials(self._provider, selected_region)["app_id"]
         base_url = custom_server or self._saved_custom_server(old, same_app, selected_region)
         base_url = base_url or endpoint(self._provider, selected_region)
         typed_key = str(user_input.get("app_key") or "").strip()
@@ -222,7 +222,9 @@ class UbpetConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             CONF_PROVIDER: self._provider,
             CONF_REGION: selected_region,
             CONF_COUNTRY: country,
-            CONF_AREA_CODE: country,
+            # Custom app profiles can use a different areaCode convention. Keep
+            # it editable there; FurryTail's legacy app works with an empty value.
+            CONF_AREA_CODE: user_input.get(CONF_AREA_CODE, "") if is_custom_app else country,
             "account": account,
             "password": password,
             "base_url": base_url,

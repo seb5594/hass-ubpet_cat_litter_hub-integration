@@ -28,8 +28,9 @@
           "username": "Account",
           "password": "Password",
           "app_key": "App signing key",
-          "app_id": "App ID (advanced)",
-          "server_url": "Server URL (advanced)"
+          "app_id": "Custom app ID (optional)",
+          "server_url": "Custom server URL (optional)",
+          "area_code": "Custom app area code (optional; leave blank if the app omits it)"
         }
       }
     },
@@ -40,8 +41,8 @@
       "cannot_connect": "The vendor could not be reached. Try again later.",
       "missing_devices": "The new settings do not return all previously connected boxes. Check the account region.",
       "account_changed": "Create another configuration entry for a different account.",
-      "account_not_found": "The server does not know this account under any known app profile. Check the account region and country. Accounts from regional app variants (such as UPET-NA, UPET-ASIA or the mainland China app) may need their own app ID and server under advanced options.",
-      "app_rejected": "The server does not accept this app profile. Choose another provider or region, or check the app ID under advanced options.",
+      "account_not_found": "The server does not know this account under any known app profile. Check the account region and country. Accounts from regional app variants (such as UPET-NA, UPET-ASIA or the mainland China app) may need their own app ID and server in the account form.",
+      "app_rejected": "The server does not accept this app profile. Choose another provider or region, or check the app ID in the account form.",
       "invalid_app_id": "The app ID may only contain letters, digits, - and _.",
       "invalid_server_url": "Enter an HTTPS server address without a path."
     },

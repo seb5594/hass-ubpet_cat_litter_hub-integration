@@ -42,7 +42,7 @@ A Home Assistant integration for smart cat litter boxes that share the UBPet / A
 
 ## Installation
 
-The known app signing keys are predefined and selected automatically for the chosen provider and region. Setup only needs the account details. Saved entry credentials are retained; an override is available in advanced options. [App data and licensing scope](docs/APP_SCHLUESSEL.md).
+The known app signing keys are predefined and selected automatically for the chosen provider and region. Setup only needs the account details. Saved entry credentials are retained; the app signing key can be overridden in the account form. [App data and licensing scope](docs/APP_SCHLUESSEL.md).
 
 Home Assistant Core **2023.6.0 or newer**, see [hacs.json](hacs.json). The state of the versions actually tested is described in [TESTING.md](docs/TESTING.md).
 
@@ -82,7 +82,7 @@ The integration **does not try credentials on different servers automatically**:
 
 On the **selected server**, the first login does try the other known app profiles, but only while the server answers "no such account" or "app not accepted". Regional app variants keep their accounts under their own app ID; any password rejection ends the search immediately. Accounts registered with a **phone number** are additionally tried with the international dialing code (`86` instead of `CN`) and the number without a typed `+86` prefix, as the mainland China app does.
 
-**Regional app variants without a bundled profile** (for example UPET-NA, UPET-ASIA or AIR宠物) can be entered by hand: enable *Advanced mode* in your Home Assistant user profile, then the account form shows **App ID**, **Server URL** and **App signing key**. A known app ID keeps its predefined key, so pairing it with another server only needs the URL. The error message tells apart an unknown account, a rejected app profile and a rejected password.
+**Regional app variants without a bundled profile** (for example UPET-NA, UPET-ASIA or AIR宠物) can be entered by hand in the account form using **App ID**, **Server URL** and **App signing key**. These fields are available directly; Home Assistant removed the user-profile Advanced Mode toggle in 2026.6. The optional **Custom app area code** field allows apps that omit `areaCode` to leave it blank; bundled profiles continue using the selected country automatically. A known app ID keeps its predefined key, so pairing it with another server only needs the URL. The error message tells apart an unknown account, a rejected app profile and a rejected password.
 
 Other UBTECH products on the same account (such as a robot vacuum) are recognised because the litter box service refuses them, and they are left out. They appear under `other_devices` in the diagnostics. Connection or server errors never hide a litter box.
 
