@@ -106,6 +106,7 @@ Fehler optionaler Endpunkte ersetzen vorhandene Werte nicht durch Nullwerte. Nic
 ## Entwicklung und Quellen
 
 - [Gerätetest für C20 und Robotail (englisch)](docs/TESTING.md)
+- [Legacy-FurryTail-Konto einrichten (englisch)](docs/FURRYTAIL_LEGACY.md)
 - [Aufbau, neue Marken und Übersetzungen (englisch)](docs/DEVELOPMENT.md)
 - [Forks, Branches, Issues und offene Erkenntnisse (englisch)](docs/SOURCES.md)
 - [Versionsschema und Workflow (englisch)](docs/WORKFLOW.md)

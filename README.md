@@ -123,6 +123,7 @@ Failures of optional endpoints do not replace existing values with zeros. Missin
 ## Development and sources
 
 - [Device test for C20 and Robotail](docs/TESTING.md)
+- [Legacy FurryTail account setup](docs/FURRYTAIL_LEGACY.md)
 - [Architecture, new brands and translations](docs/DEVELOPMENT.md)
 - [Forks, branches, issues and open findings](docs/SOURCES.md)
 - [Version scheme and workflow](docs/WORKFLOW.md)
