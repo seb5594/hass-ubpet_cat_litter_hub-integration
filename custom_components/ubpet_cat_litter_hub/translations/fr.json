@@ -29,6 +29,7 @@
           "password": "Mot de passe",
           "app_key": "App signing key",
           "app_id": "ID d'application (avancé)",
+        "area_code": "Code de zone d’application personnalisé (facultatif ; laissez vide si l’application ne l’utilise pas)",
           "server_url": "URL du serveur (avancé)"
         }
       }

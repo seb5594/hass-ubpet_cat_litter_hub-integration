@@ -29,6 +29,7 @@
           "password": "Passord",
           "app_key": "App signing key",
           "app_id": "App-ID (avansert)",
+        "area_code": "Egendefinert app-områdenummer (valgfritt; la stå tomt hvis appen utelater det)",
           "server_url": "Server-URL (avansert)"
         }
       }

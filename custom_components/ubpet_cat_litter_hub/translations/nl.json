@@ -29,6 +29,7 @@
           "password": "Wachtwoord",
           "app_key": "App signing key",
           "app_id": "App-ID (geavanceerd)",
+        "area_code": "Aangepaste app-regiocode (optioneel; leeg laten als de app deze weglaat)",
           "server_url": "Server-URL (geavanceerd)"
         }
       }

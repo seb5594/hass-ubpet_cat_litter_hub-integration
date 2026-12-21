@@ -29,6 +29,7 @@
           "password": "Heslo",
           "app_key": "App signing key",
           "app_id": "ID aplikace (pokročilé)",
+        "area_code": "Vlastní kód oblasti aplikace (volitelné; nechte prázdné, pokud jej aplikace vynechává)",
           "server_url": "URL serveru (pokročilé)"
         }
       }

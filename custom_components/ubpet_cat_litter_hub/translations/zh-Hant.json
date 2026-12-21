@@ -29,6 +29,7 @@
           "password": "密碼",
           "app_key": "App signing key",
           "app_id": "應用程式 ID（進階）",
+        "area_code": "自訂應用程式區域代碼（選填；如果應用程式未提供，請留空）",
           "server_url": "伺服器網址（進階）"
         }
       }

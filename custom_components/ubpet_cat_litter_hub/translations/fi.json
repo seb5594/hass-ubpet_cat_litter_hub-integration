@@ -29,6 +29,7 @@
           "password": "Salasana",
           "app_key": "App signing key",
           "app_id": "Sovelluksen tunnus (lisäasetukset)",
+        "area_code": "Mukautettu sovellusaluekoodi (valinnainen; jätä tyhjäksi, jos sovellus ei käytä sitä)",
           "server_url": "Palvelimen URL-osoite (lisäasetukset)"
         }
       }
